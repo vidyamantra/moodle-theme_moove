@@ -162,7 +162,15 @@ body.has-secondarynavigation {
 @include media-breakpoint-down(md) {
     .drawer-left,
     .drawer-right {
-        top: 0;
-        height: 100vh;
+        top: 70px;
+        height: calc(100vh - 70px);
+    }
+
+    body.hasaccessibilitybar {
+        .drawer-left,
+        .drawer-right {
+            top: 100px;
+            height: calc(100vh - 100px);
+        }
     }
 }
