@@ -58,8 +58,11 @@
     background-color: var(--moove-bg-white);
 }
 
+// Below 768px Boost puts these buttons near the bottom of the screen, so they don't cover the page title.
 .drawer-toggles .drawer-toggler {
-    top: 80px;
+    @include media-breakpoint-up(md) {
+        top: 80px;
+    }
 
     .btn {
         background-color: $brand-primary;
@@ -103,7 +106,10 @@ body.has-secondarynavigation {
 
     .drawer-toggles .drawer-toggler {
         position: fixed;
-        top: 140px;
+
+        @include media-breakpoint-up(md) {
+            top: 140px;
+        }
     }
 }
 
