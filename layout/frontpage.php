@@ -120,7 +120,8 @@ $themesettings = new \theme_moove\util\settings();
 
 $templatecontext = array_merge($templatecontext, $themesettings->footer());
 
-$template = 'theme_moove/drawers';
+// The course template also displays the blocks of the content region.
+$template = 'theme_moove/course';
 if (!isloggedin()) {
     $templatecontext = array_merge($templatecontext, $themesettings->frontpage());
 
