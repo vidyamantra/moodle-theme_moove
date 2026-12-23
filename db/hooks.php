@@ -32,6 +32,8 @@ $callbacks = [
     [
         'hook' => \core\hook\output\before_html_attributes::class,
         'callback' => [\theme_moove\hook_listener::class, 'before_html_attributes_listener'],
+        // After Boost's callback, which has the default priority of 100. Otherwise Boost's colour mode wins.
+        'priority' => 50,
     ],
     [
         'hook' => \core\hook\output\before_standard_head_html_generation::class,
