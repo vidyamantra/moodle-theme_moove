@@ -117,6 +117,16 @@ body.has-secondarynavigation {
     background-color: var(--moove-bg-white);
 }
 
+// Moove's sidebar icons are white, for the coloured buttons which open a drawer. On the drawer itself they have to be
+// dark in light mode. In dark mode Boost turns them black everywhere, so that is undone.
+.drawer img.icon[src*="/e/sidebar_"] {
+    filter: invert(1);
+}
+
+[data-bs-theme="dark"] img.icon[src*="/e/sidebar_"] {
+    filter: none;
+}
+
 .message-app {
     background-color: var(--moove-bg-white);
 
