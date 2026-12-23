@@ -23,6 +23,23 @@
  */
 
 /**
+ * The user preferences which people may change in the browser.
+ *
+ * @return array[]
+ */
+function theme_moove_user_preferences(): array {
+    return [
+        \theme_moove\colour_mode::PREFERENCE => [
+            'type' => PARAM_ALPHA,
+            'null' => NULL_NOT_ALLOWED,
+            'choices' => \theme_moove\colour_mode::get_modes(),
+            'default' => \theme_moove\colour_mode::LIGHT,
+            'permissioncallback' => [core_user::class, 'is_current_user'],
+        ],
+    ];
+}
+
+/**
  * Returns the main SCSS content.
  *
  * @param theme_config $theme The theme config object.

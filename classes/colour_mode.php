@@ -38,6 +38,9 @@ class colour_mode extends \theme_boost\colour_mode {
         self::AUTO => 'fa-circle-half-stroke',
     ];
 
+    /** @var string The user preference holding the chosen mode, and the cookie it is mirrored into. */
+    public const PREFERENCE = 'theme_moove_colourmode';
+
     /**
      * Whether users are allowed to switch between colour modes on this site.
      *
@@ -107,6 +110,35 @@ class colour_mode extends \theme_boost\colour_mode {
         // site which has saved something unusable are rendered the same way.
         $default = get_config('theme_moove', 'defaultcolourmode');
         return self::is_valid_mode($default) ? $default : self::LIGHT;
+    }
+
+    /**
+     * The mode this browser was last given, for pages which nobody is logged in to.
+     *
+     * Not inherited, because self:: in Boost's method means Boost's preference.
+     *
+     * @return string|null The stored mode, or null when there is nothing usable to read.
+     */
+    protected static function get_browser_mode(): ?string {
+        // The cookie comes from the browser, so it can be anything, even an array.
+        $mode = $_COOKIE[self::PREFERENCE] ?? null;
+        return is_string($mode) && self::is_valid_mode($mode) ? $mode : null;
+    }
+
+    /**
+     * The colour mode to render the page with: the user's choice, else the site default.
+     *
+     * Not inherited, because self:: in Boost's method means Boost's setting and preference.
+     *
+     * @return string One of the self::LIGHT, self::DARK or self::AUTO constants.
+     */
+    public static function get_current_mode(): string {
+        if (!self::is_enabled()) {
+            return self::LIGHT;
+        }
+
+        $mode = self::can_choose_mode() ? get_user_preferences(self::PREFERENCE) : self::get_browser_mode();
+        return self::is_valid_mode($mode) ? $mode : self::get_site_default();
     }
 
     /**
