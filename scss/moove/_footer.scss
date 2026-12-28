@@ -219,3 +219,10 @@
     }
 }
 
+// The hosting link is printed after the footer, outside the page that shifts for the course index.
+@include media-breakpoint-up(lg) {
+    #page.drawers.show-drawer-left ~ div > a[title="Moodle Hosting"] {
+        display: inline-block;
+        margin-left: $drawer-left-width;
+    }
+}
