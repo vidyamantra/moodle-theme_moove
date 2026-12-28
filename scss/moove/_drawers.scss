@@ -59,7 +59,9 @@
 }
 
 .drawer-toggles .drawer-toggler {
-    top: 80px;
+    @include media-breakpoint-up(md) {
+        top: 80px;
+    }
 
     .btn {
         background-color: $brand-primary;
@@ -75,7 +77,9 @@ body.has-secondarynavigation {
 
     .drawer-toggles .drawer-toggler {
         position: fixed;
-        top: 140px;
+        @include media-breakpoint-up(md) {
+            top: 140px;
+        }
     }
 }
 
