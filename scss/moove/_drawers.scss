@@ -58,8 +58,11 @@
     background-color: var(--moove-bg-white);
 }
 
+// Below 768px Boost puts these buttons near the bottom of the screen, so they don't cover the page title.
 .drawer-toggles .drawer-toggler {
-    top: 80px;
+    @include media-breakpoint-up(md) {
+        top: 80px;
+    }
 
     .btn {
         background-color: $brand-primary;
@@ -103,12 +106,25 @@ body.has-secondarynavigation {
 
     .drawer-toggles .drawer-toggler {
         position: fixed;
-        top: 140px;
+
+        @include media-breakpoint-up(md) {
+            top: 140px;
+        }
     }
 }
 
 .drawer {
     background-color: var(--moove-bg-white);
+}
+
+// Moove's sidebar icons are white, for the coloured buttons which open a drawer. On the drawer itself they have to be
+// dark in light mode. In dark mode Boost turns them black everywhere, so that is undone.
+.drawer img.icon[src*="/e/sidebar_"] {
+    filter: invert(1);
+}
+
+[data-bs-theme="dark"] img.icon[src*="/e/sidebar_"] {
+    filter: none;
 }
 
 .message-app {
