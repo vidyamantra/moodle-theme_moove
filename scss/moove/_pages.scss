@@ -41,3 +41,21 @@
         width: 100%;
     }
 }
+
+// Site administration puts headings and links side by side from 576px of window width, however narrow the content area is.
+// Give the longest headings enough room, and move the links below when there is too little left for them.
+@include media-breakpoint-up(sm) {
+    #page-admin-search .tab-pane .row {
+        > .col-sm-3 {
+            min-width: 11.5rem;
+            overflow-wrap: break-word;
+        }
+
+        > .col,
+        > .col-sm-9 {
+            flex: 1 1 0;
+            width: auto;
+            min-width: #{"min(18rem, 100%)"};
+        }
+    }
+}
