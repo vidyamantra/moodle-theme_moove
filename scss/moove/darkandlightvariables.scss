@@ -19,5 +19,14 @@
         --moove-bg-white: #{$gray-800};
         --moove-link-color: #{$gray-300};
         --moove-gray-bg: #{$gray-900};
+
+        // Boost compiles the popover with light colours only, so help texts were unreadable.
+        .popover:not(.footer) {
+            --bs-popover-bg: #{$body-bg-dark};
+            --bs-popover-body-color: #{$body-color-dark};
+            --bs-popover-header-bg: #{$body-tertiary-bg-dark};
+            --bs-popover-header-color: #{$body-emphasis-color-dark};
+            --bs-popover-border-color: #{$border-color-translucent-dark};
+        }
     }
 }
