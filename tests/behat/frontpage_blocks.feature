@@ -6,10 +6,12 @@ Feature: Site home displays the blocks of the content region
 
   Scenario: A content region block appears exactly once on the site home
     Given the following config values are set as admin:
-      | theme | moove |
+      | theme        | moove |
+      | enablemyhome | 1     |
     And the following "blocks" exist:
       | blockname    | contextlevel | reference | pagetypepattern | defaultregion |
       | online_users | System       | 1         | site-index      | content       |
     And I log in as "admin"
     When I am on site homepage
-    Then "//section[@data-block='online_users'][count(//section[@data-block='online_users'])=1]" "xpath_element" should exist
+    Then "body#page-site-index" "css_element" should exist
+    And "//section[@data-block='online_users'][count(//section[@data-block='online_users'])=1]" "xpath_element" should exist
