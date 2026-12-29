@@ -20,10 +20,10 @@
     }
 
     .popover.footer .popover-body .footer-section {
-        color: #1d2125;
+        color: var(--bs-body-color);
 
         a {
-            color: #1d2125;
+            color: inherit;
         }
     }
 
