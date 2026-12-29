@@ -11,6 +11,7 @@ Feature: Access primary navigation at tablet widths
     And "nav.navbar > .navbar-toggler" "css_element" should exist
     When I change the viewport size to "900x800" without runtime scaling
     Then ".navbar-toggler" "css_element" should be visible
+    And ".navbar-toggler .visually-hidden" "css_element" should exist
     And ".primary-navigation" "css_element" should not be visible
     When I change the viewport size to "1100x800" without runtime scaling
     Then ".navbar-toggler" "css_element" should not be visible
