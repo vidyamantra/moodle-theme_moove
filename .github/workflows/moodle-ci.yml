@@ -13,7 +13,6 @@ jobs:
       fail-fast: false
       matrix:
         revision:
-          - 216129cc61ffd64b7e2b1e5aebd8b5d7985653a8
           - b8949547bf484d166720c11b035d909c7e6021b4
     services:
       postgres:

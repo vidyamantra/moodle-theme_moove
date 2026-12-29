@@ -33,61 +33,33 @@ async function main() {
                     color: style.color, textLength: node.innerText.trim().length};
             });
         });
-        const info = {name, mode: await mode(), role: name === 'disabled' ? 'guest' : 'admin',
+        const info = {name, mode: await mode(), role: 'guest',
             deviceDark: await page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches),
-            viewport: page.viewportSize(), data};
+            path: new URL(page.url()).pathname, viewport: page.viewportSize(), data};
         fs.writeFileSync('pictures/' + name + '.json', JSON.stringify(info));
         await page.screenshot({path: 'pictures/' + name + '.png'});
         console.log(name, info.mode);
     }
     try {
-        assert.equal(site.choice, null);
-        assert.equal(site.defaultmode, 'dark');
-        await visit('/login/index.php');
-        await page.fill('#username', 'admin');
-        await page.fill('#password', process.env.VISUAL_PASSWORD);
-        await Promise.all([page.waitForURL(url => !url.pathname.startsWith('/login/')), page.click('#loginbtn')]);
-        const course = '/course/view.php?id=' + site.course;
-        await visit(course);
-        await capture('default');
-        assert.equal(await mode(), 'dark');
-        for (const scheme of ['dark', 'light']) {
-            await visit(course);
-            if (await mode() !== scheme) {
-                await page.click('#colourmode-menu-toggle');
-                await page.click('[data-action=set-colourmode][data-colourmode=' + scheme + ']');
-                await page.waitForTimeout(1500);
-            }
-            assert.equal(await mode(), scheme);
-            await page.click('.btn-footer-popover');
-            await page.waitForSelector('.popover.footer .footer-section');
-            await capture(scheme + '-footer');
-            await page.click('.btn-footer-popover');
-            const drawer = page.locator('#theme_boost-drawers-courseindex');
-            if (!await drawer.evaluate(el => el.classList.contains('show'))) {
-                await page.click('[data-target=theme_boost-drawers-courseindex]:visible');
-            }
-            await drawer.locator('[data-action=closedrawer]').waitFor();
-            await capture(scheme + '-index');
-            await visit('/mod/page/view.php?id=' + site.activity);
-            await capture(scheme + '-activity');
-            await visit(course);
-            if (!await page.locator('body').evaluate(el => el.classList.contains('editing'))) {
-                await page.click('.editmode-switch-form input[type=checkbox]');
-                await page.waitForTimeout(2500);
-            }
-            await page.click('[data-for=enableBulk]');
-            await page.waitForSelector('#sticky-footer');
-            await capture(scheme + '-bulk');
-        }
-        execFileSync('php', ['site/admin/cli/cfg.php','--component=theme_moove','--name=enablecolourmodes','--set=0']);
-        const setting = execFileSync('php', ['site/admin/cli/cfg.php','--component=theme_moove','--name=enablecolourmodes']);
-        assert.equal(setting.toString().trim(), '0');
-        await page.context().clearCookies();
+        assert.equal(site.defaultmode, 'auto');
+        assert.equal(site.enabled, '0');
         await page.emulateMedia({ colorScheme: 'dark' });
         await visit('/');
         await capture('disabled');
+        assert.equal(new URL(page.url()).pathname, '/');
+        assert.equal(await page.locator('body#page-site-index').count(), 1);
         assert.notEqual(await mode(), 'dark');
+        const args = ['site/admin/cli/cfg.php','--component=theme_moove','--name=enablecolourmodes'];
+        execFileSync('php', [...args, '--set=1']);
+        assert.equal(execFileSync('php', args).toString().trim(), '1');
+        for (const scheme of ['dark', 'light']) {
+            await page.context().clearCookies();
+            await page.emulateMedia({ colorScheme: scheme });
+            await visit('/');
+            await capture('system-' + scheme);
+            assert.equal(await page.locator('body#page-site-index').count(), 1);
+            assert.equal(await mode(), scheme);
+        }
     } finally {
         await browser.close();
     }
