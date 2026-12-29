@@ -45,3 +45,20 @@ Feature: Light and dark colour modes in Moove
       | mode  |
       | light |
       | dark  |
+
+  @javascript
+  Scenario Outline: The question mark opens a readable footer in <mode> mode
+    Given the following "user preferences" exist:
+      | user     | preference             | value  |
+      | teacher1 | theme_moove_colourmode | <mode> |
+    And I log in as "teacher1"
+    And I am on "Course 1" course homepage
+    When I click on ".btn-footer-popover" "css_element"
+    Then the "data-bs-theme" attribute of "html" "css_element" should contain "<mode>"
+    And ".popover.footer .footer-section" "css_element" should be visible
+    And the ".popover.footer" "css_element" should meet accessibility standards
+
+    Examples:
+      | mode  |
+      | light |
+      | dark  |
