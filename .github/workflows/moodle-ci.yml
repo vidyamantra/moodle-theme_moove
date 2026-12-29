@@ -12,8 +12,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        revision:
-          - b8949547bf484d166720c11b035d909c7e6021b4
+        include:
+          - revision: e9f87650792a8ddeaf61a6b82bda53b83c29316c
+            core: e55a69716177993e6cdcf58b8152862da1ae5924
+            version: '2025093002'
+          - revision: b0fd8733c66e9227d240ff1ea18fc8d1157df096
+            core: 09624d69bc54a031ac989a6c9cec05774c3c926c
+            version: '2026042101'
     services:
       postgres:
         image: postgres:17
@@ -31,7 +36,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: moodle/moodle
-          ref: 1156a935ba440b114558984693d2b818a9e72e29
+          ref: ${{ matrix.core }}
           path: site
           persist-credentials: false
       - uses: actions/checkout@v6
@@ -59,7 +64,7 @@ jobs:
             --dbhost=127.0.0.1 --dbuser=postgres --dbname=visual --fullname="Theme check" \
             --shortname=Visual --adminuser=admin --adminemail=admin@example.invalid \
             --adminpass="$VISUAL_PASSWORD" > install.log || { tail -12 install.log; exit 1; }
-          php experiment/.github/visual/seed.php
+          php experiment/.github/visual/seed.php ${{ matrix.version }}
           PHP_CLI_SERVER_WORKERS=6 php -S 127.0.0.1:8181 -t site/public > server.log 2>&1 &
           sleep 2
           node experiment/.github/visual/check.cjs

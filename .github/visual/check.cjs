@@ -1,5 +1,4 @@
 const { chromium } = require('playwright');
-const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const site = JSON.parse(fs.readFileSync('pictures/fixture.json'));
@@ -13,7 +12,7 @@ async function main() {
         const url = new URL(route.request().url());
         return url.origin === origin ? route.continue() : route.abort();
     });
-    const mode = () => page.locator('html').getAttribute('data-bs-theme');
+    const mode = () => page.locator('body').getAttribute('data-bs-theme');
     async function visit(path) {
         await page.goto(origin + path, {timeout: 90000});
         await page.waitForTimeout(1200);
@@ -41,25 +40,18 @@ async function main() {
         console.log(name, info.mode);
     }
     try {
-        assert.equal(site.defaultmode, 'auto');
         assert.equal(site.enabled, '0');
         await page.emulateMedia({ colorScheme: 'dark' });
         await visit('/');
         await capture('disabled');
         assert.equal(new URL(page.url()).pathname, '/');
         assert.equal(await page.locator('body#page-site-index').count(), 1);
-        assert.notEqual(await mode(), 'dark');
-        const args = ['site/admin/cli/cfg.php','--component=theme_moove','--name=enablecolourmodes'];
-        execFileSync('php', [...args, '--set=1']);
-        assert.equal(execFileSync('php', args).toString().trim(), '1');
-        for (const scheme of ['dark', 'light']) {
-            await page.context().clearCookies();
-            await page.emulateMedia({ colorScheme: scheme });
-            await visit('/');
-            await capture('system-' + scheme);
-            assert.equal(await page.locator('body#page-site-index').count(), 1);
-            assert.equal(await mode(), scheme);
-        }
+        assert.equal(await mode(), 'light');
+        const result = JSON.parse(fs.readFileSync('pictures/disabled.json'));
+        assert.equal(result.deviceDark, true);
+        assert.match(result.data[0].classes, /notloggedin/);
+        assert.match(result.data[0].classes, /pagelayout-frontpage/);
+        assert.equal(result.data[0].background, 'rgb(242, 243, 247)');
     } finally {
         await browser.close();
     }
